@@ -1,7 +1,7 @@
 services:
   db:
     image: mariadb:11
-    container_name: pz_pablo_db
+    container_name: udlp
     restart: always
     environment:
       MARIADB_ROOT_PASSWORD: "PabloLopez@2004"
@@ -10,15 +10,18 @@ services:
       MARIADB_PASSWORD: "usuario@1"
     volumes:
       - ./sql/database.sql:/docker-entrypoint-initdb.d/database.sql
+      - db_data:/var/lib/mysql  # Añadido para que no se borren tus datos al apagar
     networks:
       - pz_pablo_network
 
   web:
-    image: plopezc03/actividad61-aplicacion-crud-php:latest
+    # REEMPLAZA ESTO con tu usuario y nombre de imagen de Docker Hub
+    image: plopezc03/actividad61-aplicacion-php:latest
     container_name: pz_pablo_web
     restart: always
     ports:
       - "8080:80"
+    # Quitamos el volumen de ./src porque el código ya vive dentro de la imagen
     depends_on:
       - db
     networks:
@@ -27,3 +30,6 @@ services:
 networks:
   pz_pablo_network:
     driver: bridge
+
+volumes:
+  db_data: # Definición del volumen para la persistencia de la BD
